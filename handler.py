@@ -234,6 +234,7 @@ def shipwell_request(
     """HTTP request against Shipwell API using persistent session."""
     session = get_http_session()
     session.headers["Authorization"] = token
+    session.headers["X-Shipwell-Version"] = "2025-08-07"
 
     resp = session.request(method=method.upper(), url=url, json=body, timeout=30)
 
