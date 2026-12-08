@@ -37,6 +37,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from carrier_assignment import filter_vendor_charge_lines
+from notifications import set_environment_from_payload
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -1027,6 +1028,7 @@ def lambda_handler(event: dict, context) -> None:
                 _, _, _, _region, _acct, _qname = _arn.split(":", 5)
                 _CURRENT_QUEUE_URL = f"https://sqs.{_region}.amazonaws.com/{_acct}/{_qname}"
             payload = json.loads(record["body"])
+            set_environment_from_payload(payload)  # [SANDBOX]/[PROD] prefix on support emails
             process_webhook(payload)
         except Exception as exc:
             logger.error(f"Failed to process SQS record: {exc}", exc_info=True)
